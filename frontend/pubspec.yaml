@@ -1,0 +1,56 @@
+name: asttro
+description: Asttro task management app.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  lucide_icons_flutter: ^3.0.8
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  flutter_native_splash: ^2.4.6
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo/
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-VariableFont_opsz,wght.ttf
+
+flutter_launcher_icons:
+  android: launcher_icon
+  ios: true
+  image_path: assets/logo/logo_1024.png
+  adaptive_icon_foreground: assets/logo/logo_1024.png
+  adaptive_icon_background: "#061637"
+  web:
+    generate: true
+    image_path: assets/logo/logo_1024.png
+    background_color: "#09080E"
+    theme_color: "#09080E"
+
+flutter_native_splash:
+  android: true
+  ios: true
+  web: false
+  fullscreen: true
+  color: "#0D0D1B"
+  image: assets/logo/logo_512.png
+  android_12:
+    color: "#0D0D1B"
+    image: assets/logo/logo_1152.png

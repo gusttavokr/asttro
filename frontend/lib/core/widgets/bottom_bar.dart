@@ -24,8 +24,11 @@ class AppBottomBar extends StatelessWidget {
       margin: const EdgeInsets.only(left: 16, right: 16, bottom: 32),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
+        border: Border.all(
+          color: Color(0xFFc0c0c8)
+        ),
         // color: Color(0XFFFEFDFB),
-        color: Color(0xFF1C1C28),
+        // color: Color(0xFFC0C0C8),
         // color: Color(0xFF1C1C28),
         borderRadius: BorderRadius.circular(24),
       ),
@@ -43,13 +46,13 @@ class AppBottomBar extends StatelessWidget {
                     ? const Color(0xFF09080E)
                     : Colors.transparent,
                 border: !isSelected
-                    ? Border.all(color: Colors.white.withValues(alpha: 0.1))
+                    ? Border.all(color: Color(0xFFc0c0c8))
                     : null,
                 borderRadius: BorderRadius.circular(14),
               ),
               child: Icon(
                 icons[index],
-                color: isSelected ? Color(0xFFFEFDFB) : Color(0xFFFEFDFB),
+                color: isSelected ? Color(0xFFFEFDFB) : Color(0xFF09080E),
               ),
             ),
           );

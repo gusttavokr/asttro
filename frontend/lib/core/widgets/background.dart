@@ -8,7 +8,8 @@ class AppBackground extends StatelessWidget {
     return SizedBox.expand(
       child: Stack(
         children: [
-          Container(color: const Color(0xFF09080E)),
+          // Container(color: const Color(0xFF09080E)),
+          Container(color: const Color(0xFFFFFFFF)),
 
           // Container(
           //   decoration: const BoxDecoration(

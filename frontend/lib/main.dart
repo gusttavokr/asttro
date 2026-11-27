@@ -14,7 +14,7 @@ class MyApp extends StatelessWidget {
 
   static const overlayStyle = SystemUiOverlayStyle(
     statusBarColor: Colors.transparent,
-    statusBarIconBrightness: Brightness.light, // Android
+    statusBarIconBrightness: Brightness.dark, // Android
     statusBarBrightness: Brightness.dark, // iOS
   );
 

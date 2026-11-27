@@ -11,7 +11,10 @@ class Task extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFF1C1C28),
+        border: Border.all(
+          color: Color(0xFFc0c0c8)
+        ),
+        // color: Color(0xFF1C1C28),
         borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
@@ -21,10 +24,10 @@ class Task extends StatelessWidget {
             width: 50,
             height: 45,
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              color: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(task.icon, color: Color(0xFFFEFDFB), size: 32),
+            child: Icon(task.icon, color: Color(0xFF1C1C28), size: 32),
           ),
           const SizedBox(width: 20),
           Column(
@@ -33,7 +36,7 @@ class Task extends StatelessWidget {
               Text(
                 task.title,
                 style: TextStyle(
-                  color: Color(0xFFFEFDFB),
+                  color: Color(0xFF1C1C28),
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                 ),

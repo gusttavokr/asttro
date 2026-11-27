@@ -35,72 +35,74 @@ class HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return AppLayout(
-      breadcrumb: 'Olá, Gustavo 👋',
-      title: 'Suas tarefas pendentes:',
+      breadcrumb: 'Domingo, 29 Novembro',
+      title: 'Olá Gustavo! 👋',
       currentIndex: 0,
-      onSearch: searchTasks,
+      // onSearch: searchTasks,
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Expanded(
-            child: filteredTasks.isEmpty
-                ? const Center(child: Text('Nenhuma tarefa encontrada'))
-                : ReorderableListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filteredTasks.length,
+          // Expanded(
+          //   child: filteredTasks.isEmpty
+          //       ? const Center(child: Text('Nenhuma tarefa encontrada'))
+          //       : ReorderableListView.builder(
+          //           padding: const EdgeInsets.all(16),
+          //           itemCount: filteredTasks.length,
 
-                    // calculo de re-ordenar
-                    onReorderItem: (int antigo, int novo) {
-                      setState(() {
-                        final TaskModel item = filteredTasks.removeAt(antigo);
-                        filteredTasks.insert(novo, item);
-                      });
-                    },
+          //           // calculo de re-ordenar
+          //           onReorderItem: (int antigo, int novo) {
+          //             setState(() {
+          //               final TaskModel item = filteredTasks.removeAt(antigo);
+          //               filteredTasks.insert(novo, item);
+          //             });
+          //           },
 
-                    proxyDecorator:
-                        (Widget child, int index, Animation<double> animation) {
-                          return AnimatedBuilder(
-                            animation: animation,
-                            builder: (BuildContext context, Widget? child) {
-                              // Controla a suavidade da animação de escala/elevação ao descolar o card
-                              return Material(
-                                type: MaterialType.card,
-                                elevation: 4, // Altura da sombra projetada
-                                shadowColor: Colors.black45, // Cor da sombra
+          //           proxyDecorator:
+          //               (Widget child, int index, Animation<double> animation) {
+          //                 return AnimatedBuilder(
+          //                   animation: animation,
+          //                   builder: (BuildContext context, Widget? child) {
+          //                     // Controla a suavidade da animação de escala/elevação ao descolar o card
+          //                     return Material(
+          //                       type: MaterialType.card,
+          //                       elevation: 4, // Altura da sombra projetada
+          //                       shadowColor: Colors.black45, // Cor da sombra
 
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
+          //                       color: Colors.transparent,
+          //                       borderRadius: BorderRadius.circular(12),
 
-                                child: child,
-                              );
-                            },
-                            child: child,
-                          );
-                        },
+          //                       child: child,
+          //                     );
+          //                   },
+          //                   child: child,
+          //                 );
+          //               },
 
-                    itemBuilder: (context, index) {
-                      final task = filteredTasks[index];
+          //           itemBuilder: (context, index) {
+          //             final task = filteredTasks[index];
 
-                      return _AnimatedTaskItem(
-                        key: ValueKey(task.title + index.toString()),
-                        index: index,
-                        child: Padding(
-                          padding: const EdgeInsets.only(bottom: 16),
-                          child: GestureDetector(
-                            onDoubleTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => TaskPage(task: task),
-                                ),
-                              );
-                            },
-                            child: Task(task: task),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
+          //             return _AnimatedTaskItem(
+          //               key: ValueKey(task.title + index.toString()),
+          //               index: index,
+          //               child: Padding(
+          //                 padding: const EdgeInsets.only(bottom: 16),
+          //                 child: GestureDetector(
+          //                   onDoubleTap: () {
+          //                     Navigator.push(
+          //                       context,
+          //                       MaterialPageRoute(
+          //                         builder: (_) => TaskPage(task: task),
+          //                       ),
+          //                     );
+          //                   },
+          //                   child: Task(task: task),
+          //                 ),
+          //               ),
+          //             );
+          //           },
+          //         ),
+          // ),
+          const SizedBox.shrink(),
           Padding(padding: const EdgeInsets.all(16), child: ButtonCreateTask()),
         ],
       ),

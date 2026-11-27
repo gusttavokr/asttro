@@ -44,10 +44,10 @@ class AppLayout extends StatelessWidget {
                     child: Column(
                       children: [
                         // SEARCH BAR
-                        Padding(
-                          padding: EdgeInsets.all(16),
-                          child: SearchTask(onSearch: onSearch),
-                        ),
+                        // Padding(
+                        //   padding: EdgeInsets.all(16),
+                        //   child: SearchTask(onSearch: onSearch),
+                        // ),
 
                         const SizedBox(height: 20),
                         // BREADCRUMB
@@ -58,14 +58,14 @@ class AppLayout extends StatelessWidget {
                             child: Text(
                               breadcrumb,
                               style: const TextStyle(
-                                color: Color(0xFFFEFDFB),
+                                color: Color(0xFF1C1C28),
                                 fontSize: 14,
                               ),
                             ),
                           ),
                         ),
 
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 4),
 
                         // TÍTULO
                         Padding(
@@ -79,7 +79,7 @@ class AppLayout extends StatelessWidget {
                                   style: const TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFFFEFDFB),
+                                    color: Color(0xFF1C1C28),
                                   ),
                                 ),
                           ),

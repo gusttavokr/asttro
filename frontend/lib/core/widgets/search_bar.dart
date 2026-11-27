@@ -10,17 +10,17 @@ class SearchTask extends StatelessWidget {
     return TextField(
       onChanged: onSearch,
       style: const TextStyle(color: Colors.white),
-      cursorColor: Colors.white.withValues(alpha: 0.5),
+      cursorColor: Color(0xFF64748B),
       decoration: InputDecoration(
         hintText: 'Pesquisar tarefa...',
 
-        hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+        hintStyle: TextStyle(color: Color(0xFF64748B)),
 
-        prefixIcon: const Icon(Icons.search, color: Colors.white),
+        prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B)),
 
         filled: true,
 
-        fillColor: Color(0xFF1C1C28),
+        fillColor: Color(0xFFE9E8EF),
 
         // contentPadding: const EdgeInsets.symmetric(
         //   horizontal: 16,

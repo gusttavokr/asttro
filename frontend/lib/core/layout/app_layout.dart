@@ -44,10 +44,10 @@ class AppLayout extends StatelessWidget {
                     child: Column(
                       children: [
                         // SEARCH BAR
-                        // Padding(
-                        //   padding: EdgeInsets.all(16),
-                        //   child: SearchTask(onSearch: onSearch),
-                        // ),
+                        Padding(
+                          padding: EdgeInsets.all(16),
+                          child: SearchTask(onSearch: onSearch),
+                        ),
 
                         const SizedBox(height: 20),
                         // BREADCRUMB

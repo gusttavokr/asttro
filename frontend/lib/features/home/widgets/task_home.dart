@@ -22,12 +22,11 @@ class Task extends StatelessWidget {
         children: [
           Container(
             width: 50,
-            height: 45,
+            height: 30,
             decoration: BoxDecoration(
               color: Color(0xFFFFFFFF),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: Icon(task.icon, color: Color(0xFF1C1C28), size: 32),
           ),
           const SizedBox(width: 20),
           Column(

@@ -5,6 +5,9 @@ import 'package:asttro/features/home/widgets/task_home.dart';
 import 'package:asttro/features/task/task_page.dart';
 import 'package:flutter/material.dart';
 
+import 'package:asttro/core/models/metrica.dart';
+import 'package:asttro/features/home/widgets/metrica.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -42,6 +45,16 @@ class HomePageState extends State<HomePage> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(child: Metrica(metrica: metricas[0])),
+                const SizedBox(width: 12),
+                Expanded(child: Metrica(metrica: metricas[1])),
+              ],
+            ),
+          ),
           // Expanded(
           //   child: filteredTasks.isEmpty
           //       ? const Center(child: Text('Nenhuma tarefa encontrada'))

@@ -14,7 +14,7 @@ class Task extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Ajuste 'Status.concluido' para o nome exato do seu enum Status
+
     final bool isDone = task.status == Status.concluido;
 
     return Container(
@@ -34,7 +34,7 @@ class Task extends StatelessWidget {
             onChanged: (bool? value) {
               if (onStatusChanged != null) {
                 final newStatus = (value ?? false)
-                    ? Status.concluido // <-- Ajuste o nome do enum aqui
+                    ? Status.concluido 
                     : Status.emAndamento;
                 onStatusChanged!(newStatus);
               }

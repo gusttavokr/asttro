@@ -1,4 +1,5 @@
 import 'package:asttro/core/layout/app_layout.dart';
+import 'package:asttro/core/models/status.dart';
 import 'package:asttro/core/models/task.dart';
 import 'package:asttro/features/home/widgets/button_create_task.dart';
 import 'package:asttro/features/home/widgets/task_home.dart';
@@ -35,6 +36,24 @@ class HomePageState extends State<HomePage> {
     });
   }
 
+  void toggleTaskStatus(TaskModel oldTask, Status newStatus) {
+    final updatedTask = oldTask.copyWith(status: newStatus);
+
+    setState(() {
+      // 1. Atualiza na lista original (global)
+      final mainIndex = tasks.indexOf(oldTask);
+      if (mainIndex != -1) {
+        tasks[mainIndex] = updatedTask;
+      }
+
+      // 2. Atualiza na lista exibida na tela (filteredTasks)
+      final filteredIndex = filteredTasks.indexOf(oldTask);
+      if (filteredIndex != -1) {
+        filteredTasks[filteredIndex] = updatedTask;
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppLayout(
@@ -55,66 +74,71 @@ class HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          // Expanded(
-          //   child: filteredTasks.isEmpty
-          //       ? const Center(child: Text('Nenhuma tarefa encontrada'))
-          //       : ReorderableListView.builder(
-          //           padding: const EdgeInsets.all(16),
-          //           itemCount: filteredTasks.length,
+          Expanded(
+            child: filteredTasks.isEmpty
+                ? const Center(child: Text('Nenhuma tarefa encontrada'))
+                : ReorderableListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: filteredTasks.length,
 
-          //           // calculo de re-ordenar
-          //           onReorderItem: (int antigo, int novo) {
-          //             setState(() {
-          //               final TaskModel item = filteredTasks.removeAt(antigo);
-          //               filteredTasks.insert(novo, item);
-          //             });
-          //           },
+                    // calculo de re-ordenar
+                    onReorderItem: (int antigo, int novo) {
+                      setState(() {
+                        final TaskModel item = filteredTasks.removeAt(antigo);
+                        filteredTasks.insert(novo, item);
+                      });
+                    },
 
-          //           proxyDecorator:
-          //               (Widget child, int index, Animation<double> animation) {
-          //                 return AnimatedBuilder(
-          //                   animation: animation,
-          //                   builder: (BuildContext context, Widget? child) {
-          //                     // Controla a suavidade da animação de escala/elevação ao descolar o card
-          //                     return Material(
-          //                       type: MaterialType.card,
-          //                       elevation: 4, // Altura da sombra projetada
-          //                       shadowColor: Colors.black45, // Cor da sombra
+                    proxyDecorator:
+                        (Widget child, int index, Animation<double> animation) {
+                          return AnimatedBuilder(
+                            animation: animation,
+                            builder: (BuildContext context, Widget? child) {
+                              // Controla a suavidade da animação de escala/elevação ao descolar o card
+                              return Material(
+                                type: MaterialType.card,
+                                elevation: 4, // Altura da sombra projetada
+                                shadowColor: Colors.black45, // Cor da sombra
 
-          //                       color: Colors.transparent,
-          //                       borderRadius: BorderRadius.circular(12),
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
 
-          //                       child: child,
-          //                     );
-          //                   },
-          //                   child: child,
-          //                 );
-          //               },
+                                child: child,
+                              );
+                            },
+                            child: child,
+                          );
+                        },
 
-          //           itemBuilder: (context, index) {
-          //             final task = filteredTasks[index];
+                    itemBuilder: (context, index) {
+                      final task = filteredTasks[index];
 
-          //             return _AnimatedTaskItem(
-          //               key: ValueKey(task.title + index.toString()),
-          //               index: index,
-          //               child: Padding(
-          //                 padding: const EdgeInsets.only(bottom: 16),
-          //                 child: GestureDetector(
-          //                   onDoubleTap: () {
-          //                     Navigator.push(
-          //                       context,
-          //                       MaterialPageRoute(
-          //                         builder: (_) => TaskPage(task: task),
-          //                       ),
-          //                     );
-          //                   },
-          //                   child: Task(task: task),
-          //                 ),
-          //               ),
-          //             );
-          //           },
-          //         ),
-          // ),
+                      return _AnimatedTaskItem(
+                        key: ValueKey(task.title + index.toString()),
+                        index: index,
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: GestureDetector(
+                            onDoubleTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => TaskPage(task: task),
+                                ),
+                              );
+                            },
+                            child: Task(
+                              task: task,
+                              onStatusChanged: (newStatus) {
+                                toggleTaskStatus(task, newStatus);
+                              },
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+          ),
           const SizedBox.shrink(),
           Padding(padding: const EdgeInsets.all(16), child: ButtonCreateTask()),
         ],

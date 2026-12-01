@@ -21,7 +21,7 @@ class Metrica extends StatelessWidget {
           CircleAvatar(
             radius: 25,
             backgroundColor: metrica.cor,
-            child: Icon(metrica.icon, color: Color(0xFF1C1C28), size: 28),
+            child: Icon(metrica.icon, color: Color(0xFFFFFFFF), size: 32),
           ),
           const SizedBox(width: 10),
           Column(

@@ -17,7 +17,26 @@ class TaskModel {
     required this.dateCreate,
     this.dateFinal,
   });
+
+  TaskModel copyWith({
+    String? title,
+    IconData? icon,
+    String? content,
+    Status? status,
+    DateTime? dateCreate,
+    DateTime? dateFinal,
+  }) {
+    return TaskModel(
+      title: title ?? this.title,
+      icon: icon ?? this.icon,
+      content: content ?? this.content,
+      status: status ?? this.status,
+      dateCreate: dateCreate ?? this.dateCreate,
+      dateFinal: dateFinal ?? this.dateFinal,
+    );
+  }
 }
+
 
 final tasks = [
   TaskModel(

@@ -20,13 +20,13 @@ final metricas = [
     numero: 3, 
     icon: Icons.access_time_sharp, 
     // cor: Color(0xFFFF6600)
-    cor: Color(0xFFff9000)
+    cor: Color(0xFF848484)
   ),
 
   MetricaModel(
     status: "Concluído",
     numero: 1,
     icon: Icons.check_circle_outline_rounded,
-    cor: Color(0xFF13DF3F)
+    cor: Color(0xFF21C694)
   ),
 ];

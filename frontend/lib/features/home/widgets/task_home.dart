@@ -18,12 +18,14 @@ class Task extends StatelessWidget {
     final bool isDone = task.status == Status.concluido;
 
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
       decoration: BoxDecoration(
-        border: Border.all(
-          color: const Color(0xFFc0c0c8),
+        border: Border(
+          bottom: BorderSide(
+            color: const Color(0xFFc0c0c8),
+            width: 1
+          ),
         ),
-        borderRadius: BorderRadius.circular(24),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

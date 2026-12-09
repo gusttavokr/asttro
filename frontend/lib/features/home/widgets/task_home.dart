@@ -5,32 +5,30 @@ import 'package:flutter/material.dart';
 class Task extends StatelessWidget {
   final TaskModel task;
   final ValueChanged<Status>? onStatusChanged;
+  final Widget? dragHandle;
 
   const Task({
     super.key,
     required this.task,
     this.onStatusChanged,
+    this.dragHandle,
   });
 
   @override
   Widget build(BuildContext context) {
-
     final bool isDone = task.status == Status.concluido;
+    final dragHandle = this.dragHandle;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
       decoration: BoxDecoration(
         border: Border(
-          bottom: BorderSide(
-            color: const Color(0xFFc0c0c8),
-            width: 1
-          ),
+          bottom: BorderSide(color: const Color(0xFFc0c0c8), width: 1),
         ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          
           Checkbox(
             activeColor: const Color(0xFF1D61E7),
             checkColor: const Color(0xFFFFFFFF),
@@ -38,7 +36,7 @@ class Task extends StatelessWidget {
             onChanged: (bool? value) {
               if (onStatusChanged != null) {
                 final newStatus = (value ?? false)
-                    ? Status.concluido 
+                    ? Status.concluido
                     : Status.emAndamento;
                 onStatusChanged!(newStatus);
               }
@@ -56,6 +54,7 @@ class Task extends StatelessWidget {
               ),
             ),
           ),
+          if (dragHandle != null) ...[const SizedBox(width: 8), dragHandle],
         ],
       ),
     );

@@ -32,6 +32,8 @@ class Task extends StatelessWidget {
         children: [
           
           Checkbox(
+            activeColor: const Color(0xFF1D61E7),
+            checkColor: const Color(0xFFFFFFFF),
             value: isDone,
             onChanged: (bool? value) {
               if (onStatusChanged != null) {

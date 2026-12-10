@@ -37,20 +37,20 @@ class TaskState extends State<Task> {
         height: 120, // altura fixa do card
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(0xFF1C1C28),
+          color: const Color(0xFFE9E8EF),
           borderRadius: BorderRadius.circular(24),
         ),
         child: TextField(
           focusNode: _focusNode,
           controller: _controller,
-          cursorColor: Colors.white,
+          cursorColor: Color(0xFF64748B),
           expands: true, // ocupa toda a altura disponível
           minLines: null,
           maxLines: null,
           keyboardType: TextInputType.multiline,
           textAlignVertical: TextAlignVertical.top,
           style: const TextStyle(
-            color: Color(0xFFFEFDFB),
+            color: Color(0xFF64748B),
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),

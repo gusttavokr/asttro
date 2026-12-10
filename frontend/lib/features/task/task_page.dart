@@ -73,13 +73,13 @@ class TaskPageState extends State<TaskPage>
         keyboardType: TextInputType.visiblePassword,
         controller: _titleController,
         style: const TextStyle(
-          color: Colors.white,
+          color: Color(0xFF1C1C28),
           fontSize: 24,
           fontWeight: FontWeight.bold,
         ),
         decoration: const InputDecoration(
           hintText: 'Título da Tarefa',
-          hintStyle: TextStyle(color: Colors.white60),
+          hintStyle: TextStyle(color: Color(0xFF1C1C28)),
           border: InputBorder.none,
           contentPadding: EdgeInsets.zero,
         ),
@@ -92,126 +92,128 @@ class TaskPageState extends State<TaskPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _dateController,
-                        style: const TextStyle(color: Colors.white),
-                        readOnly: true,
+              // Padding(
+              //   padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+              //   child: Row(
+              //     children: [
+              //       Expanded(
+              //         child: TextField(
+              //           controller: _dateController,
+              //           style: const TextStyle(color: Color(0xFF1C1C28)),
+              //           readOnly: true,
 
-                        // atualizando data selecionada
-                        onTap: () async {
-                          final DateTime? dataSelecionada =
-                              await showDatePicker(
-                                context: context,
-                                initialDate: widget.task.dateCreate,
-                                firstDate: DateTime(2020),
-                                lastDate: DateTime(2030),
-                                locale: const Locale(
-                                  'pt',
-                                  'BR',
-                                ), // 💡 Deixa o calendário em português
-                              );
+              //           // atualizando data selecionada
+              //           onTap: () async {
+              //             final DateTime? dataSelecionada =
+              //                 await showDatePicker(
+              //                   context: context,
+              //                   initialDate: widget.task.dateCreate,
+              //                   firstDate: DateTime(2020),
+              //                   lastDate: DateTime(2030),
+              //                   locale: const Locale(
+              //                     'pt',
+              //                     'BR',
+              //                   ), // 💡 Deixa o calendário em português
+              //                 );
 
-                          if (dataSelecionada != null) {
-                            setState(() {
-                              _dateController.text = DateFormat(
-                                'dd/MM/yyyy',
-                              ).format(dataSelecionada);
-                            });
-                          }
-                        },
-                        decoration: const InputDecoration(
-                          labelText: 'Data de Criação',
-                          labelStyle: TextStyle(color: Colors.white60),
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white30),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
+              //             if (dataSelecionada != null) {
+              //               setState(() {
+              //                 _dateController.text = DateFormat(
+              //                   'dd/MM/yyyy',
+              //                 ).format(dataSelecionada);
+              //               });
+              //             }
+              //           },
+                        
+              //           decoration: const InputDecoration(
+              //             labelText: 'Data de Criação',
+              //             labelStyle: TextStyle(color: Color(0xFF1C1C28)),
+              //             enabledBorder: UnderlineInputBorder(
+              //               borderSide: BorderSide(color: Color(0xFF1C1C28)),
+              //             ),
+              //             focusedBorder: UnderlineInputBorder(
+              //               borderSide: BorderSide(color: Color(0xFF1C1C28)),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //       const SizedBox(width: 16),
 
-                    // status selectbox
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        initialValue: widget.task.status
-                            .toString()
-                            .split('.')
-                            .last,
+              //       // status selectbox
+              //       Expanded(
+              //         child: DropdownButtonFormField<String>(
+              //           initialValue: widget.task.status
+              //               .toString()
+              //               .split('.')
+              //               .last,
 
-                        dropdownColor: Colors.white,
+              //           dropdownColor: Color(0xFF1C1C28),
 
-                        borderRadius: BorderRadius.circular(12),
+              //           borderRadius: BorderRadius.circular(12),
 
-                        items: const [
-                          DropdownMenuItem(
-                            value: 'pendente',
-                            child: Text(
-                              'Pendente',
-                              style: TextStyle(color: Colors.black),
-                            ),
-                          ),
-                          DropdownMenuItem(
-                            value: 'emAndamento',
-                            child: Text(
-                              'Em Andamento',
-                              style: TextStyle(color: Colors.black),
-                            ),
-                          ),
-                          DropdownMenuItem(
-                            value: 'concluido',
-                            child: Text(
-                              'Concluído',
-                              style: TextStyle(color: Colors.black),
-                            ),
-                          ),
-                        ],
+              //           items: const [
+              //             DropdownMenuItem(
+              //               value: 'pendente',
+              //               child: Text(
+              //                 'Pendente',
+              //                 style: TextStyle(color: Colors.black),
+              //               ),
+              //             ),
+              //             DropdownMenuItem(
+              //               value: 'emAndamento',
+              //               child: Text(
+              //                 'Em Andamento',
+              //                 style: TextStyle(color: Colors.black),
+              //               ),
+              //             ),
+              //             DropdownMenuItem(
+              //               value: 'concluido',
+              //               child: Text(
+              //                 'Concluído',
+              //                 style: TextStyle(color: Colors.black),
+              //               ),
+              //             ),
+              //           ],
 
-                        selectedItemBuilder: (BuildContext context) {
-                          return [
-                            'Pendente',
-                            'Em Andamento',
-                            'Concluído',
-                          ].map<Widget>((String item) {
-                            return Text(
-                              item,
-                              style: const TextStyle(
-                                color: Colors.white,
-                              ), // Altere aqui para a cor que você quiser na tela (ex: Colors.amber, Colors.grey, etc.)
-                            );
-                          }).toList();
-                        },
+              //           selectedItemBuilder: (BuildContext context) {
+              //             return [
+              //               'Pendente',
+              //               'Em Andamento',
+              //               'Concluído',
+              //             ].map<Widget>((String item) {
+              //               return Text(
+              //                 item,
+              //                 style: const TextStyle(
+              //                   color: Color(0xFF1C1C28),
+              //                   fontWeight: FontWeight.w400
+              //                 ), 
+              //               );
+              //             }).toList();
+              //           },
 
-                        onChanged: (newValue) {
-                          if (newValue != null) {
-                            setState(() {
-                              _statusController.text = newValue;
-                            });
-                          }
-                        },
+              //           onChanged: (newValue) {
+              //             if (newValue != null) {
+              //               setState(() {
+              //                 _statusController.text = newValue;
+              //               });
+              //             }
+              //           },
 
-                        decoration: InputDecoration(
-                          labelText: 'Status',
-                          labelStyle: TextStyle(color: Colors.white60),
-                          enabledBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white30),
-                          ),
-                          focusedBorder: UnderlineInputBorder(
-                            borderSide: BorderSide(color: Colors.white),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              //           decoration: InputDecoration(
+              //             labelText: 'Status',
+              //             labelStyle: TextStyle(color: Color(0xFF1C1C28)),
+              //             enabledBorder: UnderlineInputBorder(
+              //               borderSide: BorderSide(color: Color(0xFF1C1C28)),
+              //             ),
+              //             focusedBorder: UnderlineInputBorder(
+              //               borderSide: BorderSide(color: Color(0xFF1C1C28)),
+              //             ),
+              //           ),
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
 
               // Bloco da Task ocupando o restante do espaço
               Expanded(

@@ -15,7 +15,7 @@ class AppBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final icons = [
       LucideIcons.house,
-      LucideIcons.clipboardPen,
+      // LucideIcons.clipboardPen,
       LucideIcons.botMessageSquare,
       LucideIcons.cog,
     ];

@@ -101,9 +101,6 @@ class AppLayout extends StatelessWidget {
       bottomNavigationBar: AppBottomBar(
         currentIndex: currentIndex,
         onTap: (index) {
-          if (currentIndex == index) {
-            return;
-          }
 
           switch (index) {
             case 0:

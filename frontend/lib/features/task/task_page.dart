@@ -84,7 +84,7 @@ class TaskPageState extends State<TaskPage>
           contentPadding: EdgeInsets.zero,
         ),
       ),
-      currentIndex: 1,
+      // currentIndex: 1,
       child: FadeTransition(
         opacity: _fadeAnimation,
         child: SlideTransition(

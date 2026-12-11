@@ -38,37 +38,37 @@ class TaskModel {
 }
 
 
-final tasks = [
-  TaskModel(
-    title: "Protótipo Mobile",
-    content:
-        "Preciso entregar 10 protótipos para o trabalho de Desenvolvimento de dispositivos móveis",
-    dateCreate: DateTime(2026, 12, 25),
-    status: Status.emAndamento,
-    icon: Icons.people,
-  ),
+final List<TaskModel> tasks = [
+  // TaskModel(
+  //   title: "Protótipo Mobile",
+  //   content:
+  //       "Preciso entregar 10 protótipos para o trabalho de Desenvolvimento de dispositivos móveis",
+  //   dateCreate: DateTime(2026, 12, 25),
+  //   status: Status.emAndamento,
+  //   icon: Icons.people,
+  // ),
 
-  TaskModel(
-    title: "Teste de Software",
-    content: "Preciso estudar.",
-    dateCreate: DateTime(2026, 12, 25),
-    status: Status.emAndamento,
-    icon: Icons.psychology,
-  ),
+  // TaskModel(
+  //   title: "Teste de Software",
+  //   content: "Preciso estudar.",
+  //   dateCreate: DateTime(2026, 12, 25),
+  //   status: Status.emAndamento,
+  //   icon: Icons.psychology,
+  // ),
 
-  TaskModel(
-    title: "Árvore AVL",
-    content: "Preciso implementar o balanceamento da árvore AVL",
-    dateCreate: DateTime(2026, 12, 25),
-    status: Status.emAndamento,
-    icon: Icons.people,
-  ),
+  // TaskModel(
+  //   title: "Árvore AVL",
+  //   content: "Preciso implementar o balanceamento da árvore AVL",
+  //   dateCreate: DateTime(2026, 12, 25),
+  //   status: Status.emAndamento,
+  //   icon: Icons.people,
+  // ),
 
-  TaskModel(
-    title: "Doar sangue",
-    content: "Preciso doar sangue na terça feira.",
-    dateCreate: DateTime(2026, 12, 25),
-    status: Status.emAndamento,
-    icon: Icons.psychology,
-  ),
+  // TaskModel(
+  //   title: "Doar sangue",
+  //   content: "Preciso doar sangue na terça feira.",
+  //   dateCreate: DateTime(2026, 12, 25),
+  //   status: Status.emAndamento,
+  //   icon: Icons.psychology,
+  // ),
 ];

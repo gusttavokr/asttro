@@ -147,7 +147,7 @@ class HomePageState extends State<HomePage> {
                       final task = filteredTasks[index];
 
                       return _AnimatedTaskItem(
-                        key: ObjectKey(task),
+                        key: ValueKey(task.id),
                         index: index,
                         child: Padding(
                           padding: const EdgeInsets.only(

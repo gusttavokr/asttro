@@ -2,6 +2,7 @@ import 'package:asttro/core/models/status.dart';
 import 'package:flutter/material.dart';
 
 class TaskModel {
+  final int id;
   final String title;
   final IconData icon;
   final String content;
@@ -10,6 +11,7 @@ class TaskModel {
   final DateTime? dateFinal;
 
   TaskModel({
+    required this.id,
     required this.title,
     required this.icon,
     required this.content,
@@ -19,6 +21,7 @@ class TaskModel {
   });
 
   TaskModel copyWith({
+    int? id,
     String? title,
     IconData? icon,
     String? content,
@@ -27,6 +30,7 @@ class TaskModel {
     DateTime? dateFinal,
   }) {
     return TaskModel(
+      id: id ?? this.id,
       title: title ?? this.title,
       icon: icon ?? this.icon,
       content: content ?? this.content,
@@ -37,9 +41,9 @@ class TaskModel {
   }
 }
 
-
 final List<TaskModel> tasks = [
   TaskModel(
+    id: 1,
     title: "Protótipo Mobile",
     content:
         "Preciso entregar 10 protótipos para o trabalho de Desenvolvimento de dispositivos móveis",
@@ -49,6 +53,7 @@ final List<TaskModel> tasks = [
   ),
 
   TaskModel(
+    id: 2,
     title: "Teste de Software",
     content: "Preciso estudar.",
     dateCreate: DateTime(2026, 12, 25),
@@ -57,6 +62,7 @@ final List<TaskModel> tasks = [
   ),
 
   TaskModel(
+    id: 3,
     title: "Árvore AVL",
     content: "Preciso implementar o balanceamento da árvore AVL",
     dateCreate: DateTime(2026, 12, 25),
@@ -65,6 +71,7 @@ final List<TaskModel> tasks = [
   ),
 
   TaskModel(
+    id: 4,
     title: "Doar sangue",
     content: "Preciso doar sangue na terça feira.",
     dateCreate: DateTime(2026, 12, 25),

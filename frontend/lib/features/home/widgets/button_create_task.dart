@@ -8,7 +8,14 @@ class ButtonCreateTask extends StatelessWidget {
   const ButtonCreateTask({super.key});
 
   void criarTarefa(BuildContext context) {
+
+    final nextId = tasks.fold<int>(
+      0,
+      (maiorId, task) => task.id > maiorId ? task.id : maiorId,
+    ) + 1;
+
     final taskEmBranco = TaskModel(
+      id: nextId,
       title: "",
       content: "",
       dateCreate: DateTime.now(),

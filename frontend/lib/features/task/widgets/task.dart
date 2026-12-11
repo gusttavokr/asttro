@@ -50,7 +50,7 @@ class TaskState extends State<Task> {
           keyboardType: TextInputType.multiline,
           textAlignVertical: TextAlignVertical.top,
           style: const TextStyle(
-            color: Color(0xFF64748B),
+            color: Color(0xFF1C1C28),
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),

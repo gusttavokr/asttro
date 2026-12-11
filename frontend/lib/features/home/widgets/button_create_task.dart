@@ -1,21 +1,18 @@
 import 'package:asttro/core/models/status.dart';
 import 'package:asttro/core/models/task.dart';
 import 'package:asttro/core/widgets/button_create.dart';
+import 'package:asttro/data/database.dart';
 import 'package:asttro/features/task/task_page.dart';
 import 'package:flutter/material.dart';
 
 class ButtonCreateTask extends StatelessWidget {
-  const ButtonCreateTask({super.key});
+  final AppDatabase database;
+
+  const ButtonCreateTask({super.key, required this.database});
 
   void criarTarefa(BuildContext context) {
-
-    final nextId = tasks.fold<int>(
-      0,
-      (maiorId, task) => task.id > maiorId ? task.id : maiorId,
-    ) + 1;
-
     final taskEmBranco = TaskModel(
-      id: nextId,
+      id: 0,
       title: "",
       content: "",
       dateCreate: DateTime.now(),
@@ -25,7 +22,7 @@ class ButtonCreateTask extends StatelessWidget {
 
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (context) => TaskPage(task: taskEmBranco)),
+      MaterialPageRoute(builder: (context) => TaskPage(task: taskEmBranco, database: database)),
     );
   }
 

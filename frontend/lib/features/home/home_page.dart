@@ -22,6 +22,14 @@ class HomePage extends StatefulWidget {
 class HomePageState extends State<HomePage> {
   List<TaskModel> filteredTasks = [];
 
+  List<TaskModel> get tasksEmAndamento => filteredTasks
+    .where((task) => task.status == Status.emAndamento)
+    .toList();
+
+  List<TaskModel> get tasksConcluidas => filteredTasks
+    .where((task) => task.status == Status.concluido)
+    .toList();
+
   @override
   void initState() {
     super.initState();
@@ -71,9 +79,24 @@ class HomePageState extends State<HomePage> {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Expanded(child: Metrica(metrica: metricas[0])),
+                Expanded(
+                  // child: Metrica(metrica: metricas[0])),
+                  child: Metrica(
+                    metrica: MetricaModel(
+                      status: "Pendente",
+                      numero: tasksEmAndamento.length,
+                      icon: Icons.access_time_sharp, 
+                      cor: Color(0xFF848484),
+                      ))),
                 const SizedBox(width: 12),
-                Expanded(child: Metrica(metrica: metricas[1])),
+                Expanded(
+                  child: Metrica(
+                    metrica: MetricaModel(
+                      status: "Concluído",
+                      numero: tasksConcluidas.length,
+                      icon: Icons.check_circle_outline_rounded,
+                      cor: Color(0xFF21C694)
+                    ))),
               ],
             ),
           ),

@@ -25,6 +25,13 @@ class HomePage extends StatefulWidget {
 class HomePageState extends State<HomePage> {
   late final Stream<List<Tarefa>> _tasksStream;
   List<int> _orderedTaskIds = [];
+  String _searchQuery = '';
+
+  void _onSearch(String value) {
+    setState(() {
+      _searchQuery = value.trim().toLowerCase();
+    });
+  }
 
   @override
   void initState() {
@@ -47,9 +54,7 @@ class HomePageState extends State<HomePage> {
     };
 
     final availableIds = tasksById.keys.toSet();
-    final orderedIds = _orderedTaskIds
-        .where(availableIds.contains)
-        .toList();
+    final orderedIds = _orderedTaskIds.where(availableIds.contains).toList();
     final includedIds = orderedIds.toSet();
 
     for (final row in rows) {
@@ -68,7 +73,7 @@ class HomePageState extends State<HomePage> {
       breadcrumb: 'Domingo, 29 Novembro',
       title: 'Olá Gustavo! 👋',
       currentIndex: 0,
-      // onSearch: searchTasks,
+      onSearch: _onSearch,
       child: StreamBuilder<List<Tarefa>>(
         stream: _tasksStream,
         builder: (context, snapshot) {
@@ -83,6 +88,11 @@ class HomePageState extends State<HomePage> {
           }
 
           final displayTasks = _tasksInDisplayOrder(snapshot.data!);
+          final filteredTasks = _searchQuery.isEmpty
+            ? displayTasks
+            : displayTasks
+                .where((task) => task.title.toLowerCase().contains(_searchQuery))
+                .toList();
           final inProgressCount = displayTasks
               .where((task) => task.status == Status.emAndamento)
               .length;
@@ -123,12 +133,12 @@ class HomePageState extends State<HomePage> {
               ),
               Expanded(
                 child: displayTasks.isEmpty
-                    ? const Center(
-                        child: Text('Ainda não há tarefas salvas'),
-                      )
+                  ? const Center(child: Text('Ainda não há tarefas salvas'))
+                  : filteredTasks.isEmpty
+                  ? const Center(child: Text('Nenhuma tarefa encontrada'))
                     : ReorderableListView.builder(
                         padding: const EdgeInsets.all(16),
-                        itemCount: displayTasks.length,
+                        itemCount: filteredTasks.length,
                         buildDefaultDragHandles: false,
                         onReorderItem: (int antigo, int novo) {
                           setState(() {
@@ -166,7 +176,7 @@ class HomePageState extends State<HomePage> {
                               );
                             },
                         itemBuilder: (context, index) {
-                          final task = displayTasks[index];
+                          final task = filteredTasks[index];
 
                           return _AnimatedTaskItem(
                             key: ValueKey(task.id),

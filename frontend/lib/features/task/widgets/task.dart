@@ -3,8 +3,13 @@ import 'package:flutter/material.dart';
 
 class Task extends StatefulWidget {
   final TaskModel task;
+  final ValueChanged<String>? onContentChanged;
 
-  const Task({super.key, required this.task});
+  const Task({
+    super.key,
+    required this.task,
+    this.onContentChanged,
+  });
 
   @override
   State<Task> createState() => TaskState();
@@ -41,6 +46,7 @@ class TaskState extends State<Task> {
           borderRadius: BorderRadius.circular(24),
         ),
         child: TextField(
+          onChanged: widget.onContentChanged,
           focusNode: _focusNode,
           controller: _controller,
           cursorColor: Color(0xFF64748B),
@@ -50,7 +56,7 @@ class TaskState extends State<Task> {
           keyboardType: TextInputType.multiline,
           textAlignVertical: TextAlignVertical.top,
           style: const TextStyle(
-            color: Color(0xFF64748B),
+            color: Color(0xFF1C1C28),
             fontSize: 16,
             fontWeight: FontWeight.w400,
           ),

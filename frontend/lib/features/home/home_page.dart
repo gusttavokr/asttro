@@ -10,51 +10,61 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:asttro/core/models/metrica.dart';
 import 'package:asttro/features/home/widgets/metrica.dart';
 
+import 'package:asttro/data/database.dart';
+
 const double _taskItemSpacing = 16;
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+  final AppDatabase database;
+  const HomePage({super.key, required this.database});
 
   @override
   State<HomePage> createState() => HomePageState();
 }
 
 class HomePageState extends State<HomePage> {
-  List<TaskModel> filteredTasks = [];
+  late final Stream<List<Tarefa>> _tasksStream;
+  List<int> _orderedTaskIds = [];
+  String _searchQuery = '';
+
+  void _onSearch(String value) {
+    setState(() {
+      _searchQuery = value.trim().toLowerCase();
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-
-    filteredTasks = List.from(tasks);
+    _tasksStream = widget.database.listarTarefas();
   }
 
-  void searchTasks(String value) {
-    final results = tasks.where((task) {
-      return task.title.toLowerCase().contains(value.toLowerCase());
-    }).toList();
+  List<TaskModel> _tasksInDisplayOrder(List<Tarefa> rows) {
+    final tasksById = <int, TaskModel>{
+      for (final row in rows)
+        row.id: TaskModel(
+          id: row.id,
+          title: row.title,
+          content: row.content,
+          status: Status.values.byName(row.status),
+          icon: row.iconKey == 'psychology' ? Icons.psychology : Icons.people,
+          dateCreate: row.dateCreate,
+          dateFinal: row.dateFinal,
+        ),
+    };
 
-    setState(() {
-      filteredTasks = results;
-    });
-  }
+    final availableIds = tasksById.keys.toSet();
+    final orderedIds = _orderedTaskIds.where(availableIds.contains).toList();
+    final includedIds = orderedIds.toSet();
 
-  void toggleTaskStatus(TaskModel oldTask, Status newStatus) {
-    final updatedTask = oldTask.copyWith(status: newStatus);
-
-    setState(() {
-      // 1. Atualiza na lista original (global)
-      final mainIndex = tasks.indexOf(oldTask);
-      if (mainIndex != -1) {
-        tasks[mainIndex] = updatedTask;
+    for (final row in rows) {
+      if (includedIds.add(row.id)) {
+        orderedIds.add(row.id);
       }
+    }
 
-      // 2. Atualiza na lista exibida na tela (filteredTasks)
-      final filteredIndex = filteredTasks.indexOf(oldTask);
-      if (filteredIndex != -1) {
-        filteredTasks[filteredIndex] = updatedTask;
-      }
-    });
+    _orderedTaskIds = orderedIds;
+    return orderedIds.map((id) => tasksById[id]!).toList();
   }
 
   @override
@@ -63,108 +73,164 @@ class HomePageState extends State<HomePage> {
       breadcrumb: 'Domingo, 29 Novembro',
       title: 'Olá Gustavo! 👋',
       currentIndex: 0,
-      // onSearch: searchTasks,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                Expanded(child: Metrica(metrica: metricas[0])),
-                const SizedBox(width: 12),
-                Expanded(child: Metrica(metrica: metricas[1])),
-              ],
-            ),
-          ),
-          Expanded(
-            child: filteredTasks.isEmpty
-                ? const Center(child: Text('Nenhuma tarefa encontrada'))
-                : ReorderableListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: filteredTasks.length,
-                    buildDefaultDragHandles: false,
+      onSearch: _onSearch,
+      child: StreamBuilder<List<Tarefa>>(
+        stream: _tasksStream,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text('Erro ao carregar tarefas: ${snapshot.error}'),
+            );
+          }
 
-                    // calculo de re-ordenar
-                    onReorderItem: (int antigo, int novo) {
-                      setState(() {
-                        final TaskModel item = filteredTasks.removeAt(antigo);
-                        filteredTasks.insert(novo, item);
-                      });
-                    },
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
 
-                    proxyDecorator:
-                        (Widget child, int index, Animation<double> _) {
-                          return Material(
-                            type: MaterialType.card,
-                            elevation: 0,
-                            color: Colors.transparent,
-                            borderRadius: BorderRadius.circular(12),
-                            child: Stack(
-                              fit: StackFit.passthrough,
-                              children: [
-                                child,
-                                const Positioned(
-                                  left: 0,
-                                  right: 0,
-                                  bottom: _taskItemSpacing,
-                                  child: SizedBox(
-                                    height: 1,
-                                    child: ColoredBox(
-                                      color: Color(0xFF1D61E7),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
+          final displayTasks = _tasksInDisplayOrder(snapshot.data!);
+          final filteredTasks = _searchQuery.isEmpty
+            ? displayTasks
+            : displayTasks
+                .where((task) => task.title.toLowerCase().contains(_searchQuery))
+                .toList();
+          final inProgressCount = displayTasks
+              .where((task) => task.status == Status.emAndamento)
+              .length;
+          final completedCount = displayTasks
+              .where((task) => task.status == Status.concluido)
+              .length;
+
+          return Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Metrica(
+                        metrica: MetricaModel(
+                          status: "Pendente",
+                          numero: inProgressCount,
+                          icon: Icons.access_time_sharp,
+                          cor: const Color(0xFF848484),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Metrica(
+                        metrica: MetricaModel(
+                          status: "Concluído",
+                          numero: completedCount,
+                          icon: Icons.check_circle_outline_rounded,
+                          cor: const Color(0xFF21C694),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: displayTasks.isEmpty
+                  ? const Center(child: Text('Ainda não há tarefas salvas'))
+                  : filteredTasks.isEmpty
+                  ? const Center(child: Text('Nenhuma tarefa encontrada'))
+                    : ReorderableListView.builder(
+                        padding: const EdgeInsets.all(16),
+                        itemCount: filteredTasks.length,
+                        buildDefaultDragHandles: false,
+                        onReorderItem: (int antigo, int novo) {
+                          setState(() {
+                            final task = displayTasks.removeAt(antigo);
+                            displayTasks.insert(novo, task);
+                            _orderedTaskIds = displayTasks
+                                .map((task) => task.id)
+                                .toList();
+                          });
                         },
-
-                    itemBuilder: (context, index) {
-                      final task = filteredTasks[index];
-
-                      return _AnimatedTaskItem(
-                        key: ObjectKey(task),
-                        index: index,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            bottom: _taskItemSpacing,
-                          ),
-                          child: GestureDetector(
-                            onDoubleTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => TaskPage(task: task),
+                        proxyDecorator:
+                            (Widget child, int index, Animation<double> _) {
+                              return Material(
+                                type: MaterialType.card,
+                                elevation: 0,
+                                color: Colors.transparent,
+                                borderRadius: BorderRadius.circular(12),
+                                child: Stack(
+                                  fit: StackFit.passthrough,
+                                  children: [
+                                    child,
+                                    const Positioned(
+                                      left: 0,
+                                      right: 0,
+                                      bottom: _taskItemSpacing,
+                                      child: SizedBox(
+                                        height: 1,
+                                        child: ColoredBox(
+                                          color: Color(0xFF1D61E7),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               );
                             },
-                            child: Task(
-                              task: task,
-                              onStatusChanged: (newStatus) {
-                                toggleTaskStatus(task, newStatus);
-                              },
-                              dragHandle: ReorderableDragStartListener(
-                                index: index,
-                                child: const Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: Icon(
-                                    LucideIcons.gripVertical,
-                                    color: Color(0xFF777782),
-                                    size: 20,
+                        itemBuilder: (context, index) {
+                          final task = filteredTasks[index];
+
+                          return _AnimatedTaskItem(
+                            key: ValueKey(task.id),
+                            index: index,
+                            child: Padding(
+                              padding: const EdgeInsets.only(
+                                bottom: _taskItemSpacing,
+                              ),
+                              child: GestureDetector(
+                                onDoubleTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => TaskPage(
+                                        task: task,
+                                        database: widget.database,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                child: Task(
+                                  task: task,
+                                  onStatusChanged: (newStatus) async {
+                                    await widget.database.atualizarStatus(
+                                      id: task.id,
+                                      status: newStatus.name,
+                                    );
+                                  },
+                                  dragHandle: ReorderableDragStartListener(
+                                    index: index,
+                                    child: const Padding(
+                                      padding: EdgeInsets.all(8),
+                                      child: Icon(
+                                        LucideIcons.gripVertical,
+                                        color: Color(0xFF777782),
+                                        size: 20,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-          const SizedBox.shrink(),
-          Padding(padding: const EdgeInsets.all(16), child: ButtonCreateTask()),
-        ],
+                          );
+                        },
+                      ),
+              ),
+              const SizedBox.shrink(),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: ButtonCreateTask(database: widget.database),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

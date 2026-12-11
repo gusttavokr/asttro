@@ -18,6 +18,7 @@ class Task extends StatelessWidget {
   Widget build(BuildContext context) {
     final bool isDone = task.status == Status.concluido;
     final dragHandle = this.dragHandle;
+    final title = task.title.trim().isEmpty ? 'Sem título' : task.title;
 
     return Container(
       padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
@@ -45,7 +46,7 @@ class Task extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              task.title,
+              title,
               style: TextStyle(
                 color: const Color(0xFF1C1C28),
                 fontSize: 16,

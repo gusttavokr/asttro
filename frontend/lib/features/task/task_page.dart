@@ -1,13 +1,17 @@
 import 'package:asttro/core/layout/app_layout.dart';
 import 'package:asttro/core/models/task.dart';
+import 'package:asttro/data/database.dart';
 import 'package:asttro/features/task/widgets/task.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import 'dart:async';
+
 class TaskPage extends StatefulWidget {
   final TaskModel task;
+  final AppDatabase database;
 
-  const TaskPage({super.key, required this.task});
+  const TaskPage({super.key, required this.task, required this.database});
 
   @override
   State<TaskPage> createState() => TaskPageState();
@@ -15,6 +19,10 @@ class TaskPage extends StatefulWidget {
 
 class TaskPageState extends State<TaskPage>
     with SingleTickerProviderStateMixin {
+  Timer? _saveTimer;
+  int? _databaseTaskId;
+  String _content = '';
+
   late AnimationController _controller;
   late Animation<double> _fadeAnimation;
   late Animation<Offset> _slideAnimation;
@@ -23,10 +31,45 @@ class TaskPageState extends State<TaskPage>
   late TextEditingController _dateController;
   late TextEditingController _statusController;
 
+  void _agendarSalvamento() {
+    _saveTimer?.cancel();
+
+    if (_titleController.text.trim().isEmpty && _content.trim().isEmpty) {
+      return;
+    }
+
+    _saveTimer = Timer(const Duration(milliseconds: 400), () {
+      unawaited(_salvarTarefa());
+    });
+  }
+
+  Future<void> _salvarTarefa() async {
+    final id = _databaseTaskId;
+
+    if (id == null) {
+      _databaseTaskId = await widget.database.adicionarTask(
+        title: _titleController.text,
+        content: _content,
+        status: widget.task.status.name,
+        iconKey: 'people',
+        dateCreate: widget.task.dateCreate,
+        dateFinal: widget.task.dateFinal,
+      );
+    } else {
+      await widget.database.atualizarTask(
+        id: id,
+        titulo: _titleController.text,
+        conteudo: _content,
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
 
+    _content = widget.task.content;
+    _databaseTaskId = widget.task.id == 0 ? null : widget.task.id;
     _titleController = TextEditingController(text: widget.task.title);
     _dateController = TextEditingController(
       text: DateFormat('dd/MM/yyyy').format(widget.task.dateCreate),
@@ -70,6 +113,7 @@ class TaskPageState extends State<TaskPage>
       breadcrumb: 'Domingo, 29 Novembro',
       title: '',
       titleWidget: TextField(
+        onChanged: (_) => _agendarSalvamento(),
         keyboardType: TextInputType.visiblePassword,
         controller: _titleController,
         style: const TextStyle(
@@ -124,7 +168,7 @@ class TaskPageState extends State<TaskPage>
               //               });
               //             }
               //           },
-                        
+
               //           decoration: const InputDecoration(
               //             labelText: 'Data de Criação',
               //             labelStyle: TextStyle(color: Color(0xFF1C1C28)),
@@ -186,7 +230,7 @@ class TaskPageState extends State<TaskPage>
               //                 style: const TextStyle(
               //                   color: Color(0xFF1C1C28),
               //                   fontWeight: FontWeight.w400
-              //                 ), 
+              //                 ),
               //               );
               //             }).toList();
               //           },
@@ -223,7 +267,13 @@ class TaskPageState extends State<TaskPage>
                     right: 16,
                     bottom: 32,
                   ),
-                  child: Task(task: widget.task),
+                  child: Task(
+                    task: widget.task,
+                    onContentChanged: (content) {
+                      _content = content;
+                      _agendarSalvamento();
+                    },
+                  ),
                 ),
               ),
             ],

@@ -9,7 +9,7 @@ class SearchTask extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
       onChanged: onSearch,
-      style: const TextStyle(color: Colors.white),
+      style: const TextStyle(color: Color(0xFF1C1C28)),
       cursorColor: Color(0xFF64748B),
       decoration: InputDecoration(
         hintText: 'Pesquisar tarefa...',

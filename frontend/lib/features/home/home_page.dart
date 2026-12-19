@@ -5,6 +5,7 @@ import 'package:asttro/features/home/widgets/button_create_task.dart';
 import 'package:asttro/features/home/widgets/task_home.dart';
 import 'package:asttro/features/task/task_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_slidable/flutter_slidable.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:asttro/core/models/metrica.dart';
@@ -89,10 +90,12 @@ class HomePageState extends State<HomePage> {
 
           final displayTasks = _tasksInDisplayOrder(snapshot.data!);
           final filteredTasks = _searchQuery.isEmpty
-            ? displayTasks
-            : displayTasks
-                .where((task) => task.title.toLowerCase().contains(_searchQuery))
-                .toList();
+              ? displayTasks
+              : displayTasks
+                    .where(
+                      (task) => task.title.toLowerCase().contains(_searchQuery),
+                    )
+                    .toList();
           final inProgressCount = displayTasks
               .where((task) => task.status == Status.emAndamento)
               .length;
@@ -133,9 +136,9 @@ class HomePageState extends State<HomePage> {
               ),
               Expanded(
                 child: displayTasks.isEmpty
-                  ? const Center(child: Text('Ainda não há tarefas salvas'))
-                  : filteredTasks.isEmpty
-                  ? const Center(child: Text('Nenhuma tarefa encontrada'))
+                    ? const Center(child: Text('Ainda não há tarefas salvas'))
+                    : filteredTasks.isEmpty
+                    ? const Center(child: Text('Nenhuma tarefa encontrada'))
                     : ReorderableListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: filteredTasks.length,
@@ -181,38 +184,90 @@ class HomePageState extends State<HomePage> {
                           return _AnimatedTaskItem(
                             key: ValueKey(task.id),
                             index: index,
-                            child: Padding(
-                              padding: const EdgeInsets.only(
-                                bottom: _taskItemSpacing,
-                              ),
-                              child: GestureDetector(
-                                onDoubleTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => TaskPage(
-                                        task: task,
-                                        database: widget.database,
+                            child: Slidable(
+                              endActionPane: ActionPane(
+                                motion: const BehindMotion(),
+                                extentRatio: 0.2,
+                                children: [
+                                  CustomSlidableAction(
+                                    onPressed: (_) async {
+                                      await widget.database.excluirTask(
+                                        id: task.id,
+                                      );
+                                    },
+                                    backgroundColor: Colors.transparent,
+                                    padding: EdgeInsets.zero,
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: SizedBox(
+                                        width: 64,
+                                        height: 48,
+                                        child: DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFE44848),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(
+                                                LucideIcons.trash2,
+                                                color: Colors.white,
+                                                size: 14,
+                                              ),
+                                              const SizedBox(height: 1),
+                                              const Text(
+                                                'Apagar',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                  );
-                                },
-                                child: Task(
-                                  task: task,
-                                  onStatusChanged: (newStatus) async {
-                                    await widget.database.atualizarStatus(
-                                      id: task.id,
-                                      status: newStatus.name,
+                                  ),
+                                ],
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(
+                                  bottom: _taskItemSpacing,
+                                ),
+                                child: GestureDetector(
+                                  onDoubleTap: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => TaskPage(
+                                          task: task,
+                                          database: widget.database,
+                                        ),
+                                      ),
                                     );
                                   },
-                                  dragHandle: ReorderableDragStartListener(
-                                    index: index,
-                                    child: const Padding(
-                                      padding: EdgeInsets.all(8),
-                                      child: Icon(
-                                        LucideIcons.gripVertical,
-                                        color: Color(0xFF777782),
-                                        size: 20,
+                                  child: Task(
+                                    task: task,
+                                    onStatusChanged: (newStatus) async {
+                                      await widget.database.atualizarStatus(
+                                        id: task.id,
+                                        status: newStatus.name,
+                                      );
+                                    },
+                                    dragHandle: ReorderableDragStartListener(
+                                      index: index,
+                                      child: const Padding(
+                                        padding: EdgeInsets.all(8),
+                                        child: Icon(
+                                          LucideIcons.gripVertical,
+                                          color: Color(0xFF777782),
+                                          size: 20,
+                                        ),
                                       ),
                                     ),
                                   ),

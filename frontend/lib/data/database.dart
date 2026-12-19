@@ -61,6 +61,10 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  Future<int> excluirTask({required int id}) {
+    return (delete(tasks)..where((t) => t.id.equals(id))).go();
+  }
+
   @override
   int get schemaVersion => 1;
 }

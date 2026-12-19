@@ -119,7 +119,7 @@ class TaskPageState extends State<TaskPage>
         style: const TextStyle(
           color: Color(0xFF1C1C28),
           fontSize: 24,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
         ),
         decoration: const InputDecoration(
           hintText: 'Título da Tarefa',

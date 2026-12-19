@@ -123,7 +123,7 @@ class TaskPageState extends State<TaskPage>
         ),
         decoration: const InputDecoration(
           hintText: 'Título da Tarefa',
-          hintStyle: TextStyle(color: Color(0xFF1C1C28)),
+          hintStyle: TextStyle(color: Color(0xFF64748B)),
           border: InputBorder.none,
           contentPadding: EdgeInsets.zero,
         ),

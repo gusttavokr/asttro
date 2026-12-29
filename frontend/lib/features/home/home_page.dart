@@ -39,14 +39,26 @@ class HomePageState extends State<HomePage> {
     return await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('Excluir tarefa?'),
+            backgroundColor: Color(0xFFFFFFFF),
+            title: const Text('Excluir tarefa?', 
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: Color(0xFF1C1C28)
+              )
+            ),
             content: Text(
               'Deseja excluir "$title"? Esta ação não pode ser desfeita.',
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: const Text(
+                  'Cancelar',
+                  style: TextStyle(
+                    color: Color(0xFF1C1C28),
+                    fontWeight: FontWeight.w400
+                  ),
+                ),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
@@ -278,7 +290,7 @@ class HomePageState extends State<HomePage> {
                                               icon: const Icon(
                                                 LucideIcons.trash2,
                                                 color: Color(0xFFE44848),
-                                                size: 18,
+                                                size: 24,
                                               ),
                                             ),
                                           ],

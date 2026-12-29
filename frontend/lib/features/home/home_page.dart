@@ -34,6 +34,42 @@ class HomePageState extends State<HomePage> {
     });
   }
 
+  Future<bool> _confirmTaskDeletion(TaskModel task) async {
+    final title = task.title.trim().isEmpty ? 'Sem título' : task.title.trim();
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Excluir tarefa?'),
+            content: Text(
+              'Deseja excluir "$title"? Esta ação não pode ser desfeita.',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFE44848),
+                ),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Excluir'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<bool> _deleteTask(TaskModel task) async {
+    if (!await _confirmTaskDeletion(task)) {
+      return false;
+    }
+
+    await widget.database.excluirTask(id: task.id);
+    return true;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -191,85 +227,61 @@ class HomePageState extends State<HomePage> {
                                 endActionPane: ActionPane(
                                   motion: const BehindMotion(),
                                   extentRatio: 0.2,
-                                  children: [
-                                    CustomSlidableAction(
-                                      onPressed: (_) async {
-                                        await widget.database.excluirTask(
-                                          id: task.id,
-                                        );
-                                      },
-                                      backgroundColor: Colors.transparent,
-                                      padding: EdgeInsets.zero,
-                                      child: Align(
-                                        alignment: Alignment.centerRight,
-                                        child: SizedBox(
-                                          width: 64,
-                                          height: 48,
-                                          child: DecoratedBox(
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFE44848),
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                            ),
-                                            child: Column(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: [
-                                                const Icon(
-                                                  LucideIcons.trash2,
-                                                  color: Colors.white,
-                                                  size: 14,
-                                                ),
-                                                const SizedBox(height: 1),
-                                                const Text(
-                                                  'Apagar',
-                                                  style: TextStyle(
-                                                    color: Colors.white,
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                  children: const [SizedBox.shrink()],
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.only(
-                                    bottom: _taskItemSpacing,
-                                  ),
-                                  child: GestureDetector(
-                                    onDoubleTap: () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => TaskPage(
-                                            task: task,
-                                            database: widget.database,
+                                child: _SwipeToDelete(
+                                  onSwipeLeft: () => _deleteTask(task),
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                      bottom: _taskItemSpacing,
+                                    ),
+                                    child: GestureDetector(
+                                      onDoubleTap: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => TaskPage(
+                                              task: task,
+                                              database: widget.database,
+                                            ),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                    child: Task(
-                                      task: task,
-                                      onStatusChanged: (newStatus) async {
-                                        await widget.database.atualizarStatus(
-                                          id: task.id,
-                                          status: newStatus.name,
                                         );
                                       },
-                                      dragHandle: ReorderableDragStartListener(
-                                        index: index,
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(8),
-                                          child: Icon(
-                                            LucideIcons.gripVertical,
-                                            color: Color(0xFF777782),
-                                            size: 20,
-                                          ),
+                                      child: Task(
+                                        task: task,
+                                        onStatusChanged: (newStatus) async {
+                                          await widget.database
+                                              .atualizarStatus(
+                                                id: task.id,
+                                                status: newStatus.name,
+                                              );
+                                        },
+                                        dragHandle: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            ReorderableDragStartListener(
+                                              index: index,
+                                              child: const Padding(
+                                                padding: EdgeInsets.all(8),
+                                                child: Icon(
+                                                  LucideIcons.gripVertical,
+                                                  color: Color(0xFF777782),
+                                                  size: 20,
+                                                ),
+                                              ),
+                                            ),
+                                            IconButton(
+                                              tooltip: 'Excluir tarefa',
+                                              onPressed: () async {
+                                                await _deleteTask(task);
+                                              },
+                                              icon: const Icon(
+                                                LucideIcons.trash2,
+                                                color: Color(0xFFE44848),
+                                                size: 18,
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
                                     ),
@@ -290,6 +302,57 @@ class HomePageState extends State<HomePage> {
           );
         },
       ),
+    );
+  }
+}
+
+class _SwipeToDelete extends StatefulWidget {
+  final Future<bool> Function() onSwipeLeft;
+  final Widget child;
+
+  const _SwipeToDelete({
+    required this.onSwipeLeft,
+    required this.child,
+  });
+
+  @override
+  State<_SwipeToDelete> createState() => _SwipeToDeleteState();
+}
+
+class _SwipeToDeleteState extends State<_SwipeToDelete> {
+  Offset? _pointerDownPosition;
+
+  Future<void> _onPointerUp(
+    PointerUpEvent event,
+    double swipeThreshold,
+  ) async {
+    final start = _pointerDownPosition;
+    _pointerDownPosition = null;
+    if (start == null) return;
+
+    final delta = event.position - start;
+    if (delta.dx > -swipeThreshold || delta.dx.abs() <= delta.dy.abs()) {
+      return;
+    }
+
+    final deleted = await widget.onSwipeLeft();
+    if (!deleted && mounted) {
+      Slidable.of(context)?.close();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Listener(
+          onPointerDown: (event) => _pointerDownPosition = event.position,
+          onPointerUp: (event) =>
+              _onPointerUp(event, constraints.maxWidth * 0.1),
+          onPointerCancel: (_) => _pointerDownPosition = null,
+          child: widget.child,
+        );
+      },
     );
   }
 }

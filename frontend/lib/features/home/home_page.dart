@@ -248,7 +248,7 @@ class HomePageState extends State<HomePage> {
                                       bottom: _taskItemSpacing,
                                     ),
                                     child: GestureDetector(
-                                      onDoubleTap: () {
+                                      onTap: () {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(

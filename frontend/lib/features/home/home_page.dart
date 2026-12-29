@@ -139,143 +139,146 @@ class HomePageState extends State<HomePage> {
                     ? const Center(child: Text('Ainda não há tarefas salvas'))
                     : filteredTasks.isEmpty
                     ? const Center(child: Text('Nenhuma tarefa encontrada'))
-                    : ReorderableListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: filteredTasks.length,
-                        buildDefaultDragHandles: false,
-                        onReorderItem: (int antigo, int novo) {
-                          setState(() {
-                            final task = displayTasks.removeAt(antigo);
-                            displayTasks.insert(novo, task);
-                            _orderedTaskIds = displayTasks
-                                .map((task) => task.id)
-                                .toList();
-                          });
-                        },
-                        proxyDecorator:
-                            (Widget child, int index, Animation<double> _) {
-                              return Material(
-                                type: MaterialType.card,
-                                elevation: 0,
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(12),
-                                child: Stack(
-                                  fit: StackFit.passthrough,
+                    : DragBoundary(
+                        child: ReorderableListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: filteredTasks.length,
+                          buildDefaultDragHandles: false,
+                          dragBoundaryProvider: (context) =>
+                              DragBoundary.forRectOf(context),
+                          onReorderItem: (int antigo, int novo) {
+                            setState(() {
+                              final task = displayTasks.removeAt(antigo);
+                              displayTasks.insert(novo, task);
+                              _orderedTaskIds = displayTasks
+                                  .map((task) => task.id)
+                                  .toList();
+                            });
+                          },
+                          proxyDecorator:
+                              (Widget child, int index, Animation<double> _) {
+                                return Material(
+                                  type: MaterialType.card,
+                                  elevation: 0,
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Stack(
+                                    fit: StackFit.passthrough,
+                                    children: [
+                                      child,
+                                      const Positioned(
+                                        left: 0,
+                                        right: 0,
+                                        bottom: _taskItemSpacing,
+                                        child: SizedBox(
+                                          height: 1,
+                                          child: ColoredBox(
+                                            color: Color(0xFF1D61E7),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                          itemBuilder: (context, index) {
+                            final task = filteredTasks[index];
+
+                            return _AnimatedTaskItem(
+                              key: ValueKey(task.id),
+                              index: index,
+                              child: Slidable(
+                                endActionPane: ActionPane(
+                                  motion: const BehindMotion(),
+                                  extentRatio: 0.2,
                                   children: [
-                                    child,
-                                    const Positioned(
-                                      left: 0,
-                                      right: 0,
-                                      bottom: _taskItemSpacing,
-                                      child: SizedBox(
-                                        height: 1,
-                                        child: ColoredBox(
-                                          color: Color(0xFF1D61E7),
+                                    CustomSlidableAction(
+                                      onPressed: (_) async {
+                                        await widget.database.excluirTask(
+                                          id: task.id,
+                                        );
+                                      },
+                                      backgroundColor: Colors.transparent,
+                                      padding: EdgeInsets.zero,
+                                      child: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: SizedBox(
+                                          width: 64,
+                                          height: 48,
+                                          child: DecoratedBox(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFE44848),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: Column(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                const Icon(
+                                                  LucideIcons.trash2,
+                                                  color: Colors.white,
+                                                  size: 14,
+                                                ),
+                                                const SizedBox(height: 1),
+                                                const Text(
+                                                  'Apagar',
+                                                  style: TextStyle(
+                                                    color: Colors.white,
+                                                    fontSize: 10,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              );
-                            },
-                        itemBuilder: (context, index) {
-                          final task = filteredTasks[index];
-
-                          return _AnimatedTaskItem(
-                            key: ValueKey(task.id),
-                            index: index,
-                            child: Slidable(
-                              endActionPane: ActionPane(
-                                motion: const BehindMotion(),
-                                extentRatio: 0.2,
-                                children: [
-                                  CustomSlidableAction(
-                                    onPressed: (_) async {
-                                      await widget.database.excluirTask(
-                                        id: task.id,
-                                      );
-                                    },
-                                    backgroundColor: Colors.transparent,
-                                    padding: EdgeInsets.zero,
-                                    child: Align(
-                                      alignment: Alignment.centerRight,
-                                      child: SizedBox(
-                                        width: 64,
-                                        height: 48,
-                                        child: DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFE44848),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                          child: Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              const Icon(
-                                                LucideIcons.trash2,
-                                                color: Colors.white,
-                                                size: 14,
-                                              ),
-                                              const SizedBox(height: 1),
-                                              const Text(
-                                                'Apagar',
-                                                style: TextStyle(
-                                                  color: Colors.white,
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.w600,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: _taskItemSpacing,
                                   ),
-                                ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.only(
-                                  bottom: _taskItemSpacing,
-                                ),
-                                child: GestureDetector(
-                                  onDoubleTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => TaskPage(
-                                          task: task,
-                                          database: widget.database,
+                                  child: GestureDetector(
+                                    onDoubleTap: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => TaskPage(
+                                            task: task,
+                                            database: widget.database,
+                                          ),
                                         ),
-                                      ),
-                                    );
-                                  },
-                                  child: Task(
-                                    task: task,
-                                    onStatusChanged: (newStatus) async {
-                                      await widget.database.atualizarStatus(
-                                        id: task.id,
-                                        status: newStatus.name,
                                       );
                                     },
-                                    dragHandle: ReorderableDragStartListener(
-                                      index: index,
-                                      child: const Padding(
-                                        padding: EdgeInsets.all(8),
-                                        child: Icon(
-                                          LucideIcons.gripVertical,
-                                          color: Color(0xFF777782),
-                                          size: 20,
+                                    child: Task(
+                                      task: task,
+                                      onStatusChanged: (newStatus) async {
+                                        await widget.database.atualizarStatus(
+                                          id: task.id,
+                                          status: newStatus.name,
+                                        );
+                                      },
+                                      dragHandle: ReorderableDragStartListener(
+                                        index: index,
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(8),
+                                          child: Icon(
+                                            LucideIcons.gripVertical,
+                                            color: Color(0xFF777782),
+                                            size: 20,
+                                          ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
               ),
               const SizedBox.shrink(),

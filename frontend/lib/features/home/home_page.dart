@@ -116,6 +116,28 @@ class HomePageState extends State<HomePage> {
     return orderedIds.map((id) => tasksById[id]!).toList();
   }
 
+  Future<void> _reorderTasks(int oldIndex, int newIndex) async {
+    final orderedIds = List<int>.of(_orderedTaskIds);
+    final taskId = orderedIds.removeAt(oldIndex);
+    orderedIds.insert(newIndex, taskId);
+
+    setState(() {
+      _orderedTaskIds = orderedIds;
+    });
+
+    try {
+      await widget.database.salvarOrdemTarefas(orderedIds);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _orderedTaskIds = [];
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erro ao salvar a ordem das tarefas: $error')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AppLayout(
@@ -194,15 +216,7 @@ class HomePageState extends State<HomePage> {
                           buildDefaultDragHandles: false,
                           dragBoundaryProvider: (context) =>
                               DragBoundary.forRectOf(context),
-                          onReorderItem: (int antigo, int novo) {
-                            setState(() {
-                              final task = displayTasks.removeAt(antigo);
-                              displayTasks.insert(novo, task);
-                              _orderedTaskIds = displayTasks
-                                  .map((task) => task.id)
-                                  .toList();
-                            });
-                          },
+                          onReorderItem: _reorderTasks,
                           proxyDecorator:
                               (Widget child, int index, Animation<double> _) {
                                 return Material(
@@ -271,9 +285,20 @@ class HomePageState extends State<HomePage> {
                                         dragHandle: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            ReorderableDragStartListener(
-                                              index: index,
-                                              child: const Padding(
+                                            if (_searchQuery.isEmpty)
+                                              ReorderableDragStartListener(
+                                                index: index,
+                                                child: const Padding(
+                                                  padding: EdgeInsets.all(8),
+                                                  child: Icon(
+                                                    LucideIcons.gripVertical,
+                                                    color: Color(0xFF777782),
+                                                    size: 20,
+                                                  ),
+                                                ),
+                                              )
+                                            else
+                                              const Padding(
                                                 padding: EdgeInsets.all(8),
                                                 child: Icon(
                                                   LucideIcons.gripVertical,
@@ -281,7 +306,6 @@ class HomePageState extends State<HomePage> {
                                                   size: 20,
                                                 ),
                                               ),
-                                            ),
                                             IconButton(
                                               tooltip: 'Excluir tarefa',
                                               onPressed: () async {

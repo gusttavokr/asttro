@@ -12,6 +12,7 @@ class Tasks extends Table {
   TextColumn get iconKey => text()();
   DateTimeColumn get dateCreate => dateTime()();
   DateTimeColumn get dateFinal => dateTime().nullable()();
+  IntColumn get orderIndex => integer().withDefault(const Constant(0))();
 }
 
 @DriftDatabase(tables: [Tasks])
@@ -19,7 +20,12 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'asttro.sqlite'));
 
   Stream<List<Tarefa>> listarTarefas() {
-    return (select(tasks)..orderBy([(t) => OrderingTerm.asc(t.id)])).watch();
+    return (select(tasks)
+          ..orderBy([
+            (t) => OrderingTerm.asc(t.orderIndex),
+            (t) => OrderingTerm.asc(t.id),
+          ]))
+        .watch();
   }
 
   Future<int> adicionarTask({
@@ -30,16 +36,38 @@ class AppDatabase extends _$AppDatabase {
     required DateTime dateCreate,
     DateTime? dateFinal,
   }) {
-    return into(tasks).insert(
-      TasksCompanion.insert(
-        title: title,
-        content: content,
-        status: status,
-        iconKey: iconKey,
-        dateCreate: dateCreate,
-        dateFinal: Value(dateFinal),
-      ),
-    );
+    return transaction(() async {
+      final lastTask =
+          await (select(tasks)
+                ..orderBy([
+                  (t) => OrderingTerm.desc(t.orderIndex),
+                  (t) => OrderingTerm.desc(t.id),
+                ])
+                ..limit(1))
+              .getSingleOrNull();
+
+      return into(tasks).insert(
+        TasksCompanion.insert(
+          title: title,
+          content: content,
+          status: status,
+          iconKey: iconKey,
+          dateCreate: dateCreate,
+          dateFinal: Value(dateFinal),
+          orderIndex: Value((lastTask?.orderIndex ?? -1) + 1),
+        ),
+      );
+    });
+  }
+
+  Future<void> salvarOrdemTarefas(List<int> taskIds) {
+    return transaction(() async {
+      for (var index = 0; index < taskIds.length; index++) {
+        await (update(tasks)..where((t) => t.id.equals(taskIds[index]))).write(
+          TasksCompanion(orderIndex: Value(index)),
+        );
+      }
+    });
   }
 
   Future<int> atualizarTask({
@@ -66,5 +94,16 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(tasks, tasks.orderIndex);
+        await customStatement('UPDATE tasks SET order_index = id');
+      }
+    },
+  );
 }

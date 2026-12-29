@@ -83,6 +83,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Tarefa> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _orderIndexMeta = const VerificationMeta(
+    'orderIndex',
+  );
+  @override
+  late final GeneratedColumn<int> orderIndex = GeneratedColumn<int>(
+    'order_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -92,6 +104,7 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Tarefa> {
     iconKey,
     dateCreate,
     dateFinal,
+    orderIndex,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -154,6 +167,12 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Tarefa> {
         dateFinal.isAcceptableOrUnknown(data['date_final']!, _dateFinalMeta),
       );
     }
+    if (data.containsKey('order_index')) {
+      context.handle(
+        _orderIndexMeta,
+        orderIndex.isAcceptableOrUnknown(data['order_index']!, _orderIndexMeta),
+      );
+    }
     return context;
   }
 
@@ -191,6 +210,10 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, Tarefa> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}date_final'],
       ),
+      orderIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}order_index'],
+      )!,
     );
   }
 
@@ -208,6 +231,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
   final String iconKey;
   final DateTime dateCreate;
   final DateTime? dateFinal;
+  final int orderIndex;
   const Tarefa({
     required this.id,
     required this.title,
@@ -216,6 +240,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
     required this.iconKey,
     required this.dateCreate,
     this.dateFinal,
+    required this.orderIndex,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -229,6 +254,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
     if (!nullToAbsent || dateFinal != null) {
       map['date_final'] = Variable<DateTime>(dateFinal);
     }
+    map['order_index'] = Variable<int>(orderIndex);
     return map;
   }
 
@@ -243,6 +269,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
       dateFinal: dateFinal == null && nullToAbsent
           ? const Value.absent()
           : Value(dateFinal),
+      orderIndex: Value(orderIndex),
     );
   }
 
@@ -259,6 +286,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
       iconKey: serializer.fromJson<String>(json['iconKey']),
       dateCreate: serializer.fromJson<DateTime>(json['dateCreate']),
       dateFinal: serializer.fromJson<DateTime?>(json['dateFinal']),
+      orderIndex: serializer.fromJson<int>(json['orderIndex']),
     );
   }
   @override
@@ -272,6 +300,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
       'iconKey': serializer.toJson<String>(iconKey),
       'dateCreate': serializer.toJson<DateTime>(dateCreate),
       'dateFinal': serializer.toJson<DateTime?>(dateFinal),
+      'orderIndex': serializer.toJson<int>(orderIndex),
     };
   }
 
@@ -283,6 +312,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
     String? iconKey,
     DateTime? dateCreate,
     Value<DateTime?> dateFinal = const Value.absent(),
+    int? orderIndex,
   }) => Tarefa(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -291,6 +321,7 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
     iconKey: iconKey ?? this.iconKey,
     dateCreate: dateCreate ?? this.dateCreate,
     dateFinal: dateFinal.present ? dateFinal.value : this.dateFinal,
+    orderIndex: orderIndex ?? this.orderIndex,
   );
   Tarefa copyWithCompanion(TasksCompanion data) {
     return Tarefa(
@@ -303,6 +334,9 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
           ? data.dateCreate.value
           : this.dateCreate,
       dateFinal: data.dateFinal.present ? data.dateFinal.value : this.dateFinal,
+      orderIndex: data.orderIndex.present
+          ? data.orderIndex.value
+          : this.orderIndex,
     );
   }
 
@@ -315,14 +349,23 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
           ..write('status: $status, ')
           ..write('iconKey: $iconKey, ')
           ..write('dateCreate: $dateCreate, ')
-          ..write('dateFinal: $dateFinal')
+          ..write('dateFinal: $dateFinal, ')
+          ..write('orderIndex: $orderIndex')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, content, status, iconKey, dateCreate, dateFinal);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    content,
+    status,
+    iconKey,
+    dateCreate,
+    dateFinal,
+    orderIndex,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -333,7 +376,8 @@ class Tarefa extends DataClass implements Insertable<Tarefa> {
           other.status == this.status &&
           other.iconKey == this.iconKey &&
           other.dateCreate == this.dateCreate &&
-          other.dateFinal == this.dateFinal);
+          other.dateFinal == this.dateFinal &&
+          other.orderIndex == this.orderIndex);
 }
 
 class TasksCompanion extends UpdateCompanion<Tarefa> {
@@ -344,6 +388,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
   final Value<String> iconKey;
   final Value<DateTime> dateCreate;
   final Value<DateTime?> dateFinal;
+  final Value<int> orderIndex;
   const TasksCompanion({
     this.id = const Value.absent(),
     this.title = const Value.absent(),
@@ -352,6 +397,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
     this.iconKey = const Value.absent(),
     this.dateCreate = const Value.absent(),
     this.dateFinal = const Value.absent(),
+    this.orderIndex = const Value.absent(),
   });
   TasksCompanion.insert({
     this.id = const Value.absent(),
@@ -361,6 +407,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
     required String iconKey,
     required DateTime dateCreate,
     this.dateFinal = const Value.absent(),
+    this.orderIndex = const Value.absent(),
   }) : title = Value(title),
        content = Value(content),
        status = Value(status),
@@ -374,6 +421,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
     Expression<String>? iconKey,
     Expression<DateTime>? dateCreate,
     Expression<DateTime>? dateFinal,
+    Expression<int>? orderIndex,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -383,6 +431,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
       if (iconKey != null) 'icon_key': iconKey,
       if (dateCreate != null) 'date_create': dateCreate,
       if (dateFinal != null) 'date_final': dateFinal,
+      if (orderIndex != null) 'order_index': orderIndex,
     });
   }
 
@@ -394,6 +443,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
     Value<String>? iconKey,
     Value<DateTime>? dateCreate,
     Value<DateTime?>? dateFinal,
+    Value<int>? orderIndex,
   }) {
     return TasksCompanion(
       id: id ?? this.id,
@@ -403,6 +453,7 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
       iconKey: iconKey ?? this.iconKey,
       dateCreate: dateCreate ?? this.dateCreate,
       dateFinal: dateFinal ?? this.dateFinal,
+      orderIndex: orderIndex ?? this.orderIndex,
     );
   }
 
@@ -430,6 +481,9 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
     if (dateFinal.present) {
       map['date_final'] = Variable<DateTime>(dateFinal.value);
     }
+    if (orderIndex.present) {
+      map['order_index'] = Variable<int>(orderIndex.value);
+    }
     return map;
   }
 
@@ -442,7 +496,8 @@ class TasksCompanion extends UpdateCompanion<Tarefa> {
           ..write('status: $status, ')
           ..write('iconKey: $iconKey, ')
           ..write('dateCreate: $dateCreate, ')
-          ..write('dateFinal: $dateFinal')
+          ..write('dateFinal: $dateFinal, ')
+          ..write('orderIndex: $orderIndex')
           ..write(')'))
         .toString();
   }
@@ -468,6 +523,7 @@ typedef $$TasksTableCreateCompanionBuilder =
       required String iconKey,
       required DateTime dateCreate,
       Value<DateTime?> dateFinal,
+      Value<int> orderIndex,
     });
 typedef $$TasksTableUpdateCompanionBuilder =
     TasksCompanion Function({
@@ -478,6 +534,7 @@ typedef $$TasksTableUpdateCompanionBuilder =
       Value<String> iconKey,
       Value<DateTime> dateCreate,
       Value<DateTime?> dateFinal,
+      Value<int> orderIndex,
     });
 
 class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
@@ -520,6 +577,11 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
 
   ColumnFilters<DateTime> get dateFinal => $composableBuilder(
     column: $table.dateFinal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -567,6 +629,11 @@ class $$TasksTableOrderingComposer
     column: $table.dateFinal,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TasksTableAnnotationComposer
@@ -600,6 +667,11 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<DateTime> get dateFinal =>
       $composableBuilder(column: $table.dateFinal, builder: (column) => column);
+
+  GeneratedColumn<int> get orderIndex => $composableBuilder(
+    column: $table.orderIndex,
+    builder: (column) => column,
+  );
 }
 
 class $$TasksTableTableManager
@@ -637,6 +709,7 @@ class $$TasksTableTableManager
                 Value<String> iconKey = const Value.absent(),
                 Value<DateTime> dateCreate = const Value.absent(),
                 Value<DateTime?> dateFinal = const Value.absent(),
+                Value<int> orderIndex = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
                 title: title,
@@ -645,6 +718,7 @@ class $$TasksTableTableManager
                 iconKey: iconKey,
                 dateCreate: dateCreate,
                 dateFinal: dateFinal,
+                orderIndex: orderIndex,
               ),
           createCompanionCallback:
               ({
@@ -655,6 +729,7 @@ class $$TasksTableTableManager
                 required String iconKey,
                 required DateTime dateCreate,
                 Value<DateTime?> dateFinal = const Value.absent(),
+                Value<int> orderIndex = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
                 title: title,
@@ -663,6 +738,7 @@ class $$TasksTableTableManager
                 iconKey: iconKey,
                 dateCreate: dateCreate,
                 dateFinal: dateFinal,
+                orderIndex: orderIndex,
               ),
           withReferenceMapper: (p0) => p0
               .map(

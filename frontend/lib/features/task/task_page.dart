@@ -116,12 +116,9 @@ class TaskPageState extends State<TaskPage>
         onChanged: (_) => _agendarSalvamento(),
         keyboardType: TextInputType.visiblePassword,
         controller: _titleController,
-        style: const TextStyle(
-          color: Color(0xFF1C1C28),
-          fontSize: 24,
-          fontWeight: FontWeight.w700,
-        ),
+        style: AppLayout.titleStyle,
         decoration: const InputDecoration(
+          isCollapsed: true,
           hintText: 'Título da Tarefa',
           hintStyle: TextStyle(color: Color(0xFF64748B)),
           border: InputBorder.none,

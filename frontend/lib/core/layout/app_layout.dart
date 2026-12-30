@@ -21,6 +21,12 @@ class AppLayout extends StatelessWidget {
     this.onSearch,
   });
 
+  static const titleStyle = TextStyle(
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    color: Color(0xFF1C1C28),
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,11 +81,7 @@ class AppLayout extends StatelessWidget {
                                 titleWidget ??
                                 Text(
                                   title,
-                                  style: const TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF1C1C28),
-                                  ),
+                                  style: AppLayout.titleStyle
                                 ),
                           ),
                         ),

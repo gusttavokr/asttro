@@ -62,6 +62,8 @@ class TaskState extends State<Task> {
           ),
           decoration: const InputDecoration(
             border: InputBorder.none,
+            hintText: 'Descreva sua tarefa...',
+            hintStyle: TextStyle(color: Color(0xFF64748B)),
             contentPadding: EdgeInsets.all(16),
           ),
         ),

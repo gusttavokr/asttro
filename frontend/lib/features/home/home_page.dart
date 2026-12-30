@@ -89,6 +89,68 @@ class HomePageState extends State<HomePage> {
         false;
   }
 
+  Future<bool> _confirmTaskFinish(TaskModel task) async {
+    final title = task.title.trim().isEmpty ? 'Sem título' : task.title.trim();
+    return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            backgroundColor: Color(0xFFFFFFFF),
+            titlePadding: const EdgeInsets.fromLTRB(24, 8, 8, 0),
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    tooltip: 'Fechar',
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Icons.close),
+                  ),
+                ),
+                const Text(
+                  'Concluir tarefa?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1C1C28),
+                  ),
+                ),
+              ],
+            ),
+            content: Text('Deseja concluir "$title"?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(false),
+                child: const Text(
+                  'Cancelar',
+                  style: TextStyle(
+                    color: Color(0xFF1C1C28),
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
+              ),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFF1D61E7),
+                ),
+                onPressed: () => Navigator.of(context).pop(true),
+                child: const Text('Concluir'),
+              ),
+            ],
+          ),
+        ) ??
+        false;
+  }
+
+  Future<bool> _finishTask(TaskModel task) async {
+    if (!await _confirmTaskFinish(task)) {
+      return false;
+    }
+
+    await widget.database.atualizarStatus(id: task.id, status: Status.concluido.name);
+    return true;
+  }
+
   Future<bool> _deleteTask(TaskModel task) async {
     if (!await _confirmTaskDeletion(task)) {
       return false;
@@ -266,6 +328,11 @@ class HomePageState extends State<HomePage> {
                               key: ValueKey(task.id),
                               index: index,
                               child: Slidable(
+                                startActionPane: ActionPane(
+                                  motion: const BehindMotion(), 
+                                  extentRatio: 0.2,
+                                  children: const [SizedBox.shrink()]
+                                ),
                                 endActionPane: ActionPane(
                                   motion: const BehindMotion(),
                                   extentRatio: 0.2,
@@ -273,6 +340,7 @@ class HomePageState extends State<HomePage> {
                                 ),
                                 child: _SwipeToDelete(
                                   onSwipeLeft: () => _deleteTask(task),
+                                  onSwipeRight: () => _finishTask(task),
                                   child: Padding(
                                     padding: const EdgeInsets.only(
                                       bottom: _taskItemSpacing,
@@ -359,9 +427,13 @@ class HomePageState extends State<HomePage> {
 
 class _SwipeToDelete extends StatefulWidget {
   final Future<bool> Function() onSwipeLeft;
+  final Future<bool> Function() onSwipeRight;
   final Widget child;
 
-  const _SwipeToDelete({required this.onSwipeLeft, required this.child});
+  const _SwipeToDelete({
+    required this.onSwipeLeft, 
+    required this.onSwipeRight,
+    required this.child});
 
   @override
   State<_SwipeToDelete> createState() => _SwipeToDeleteState();
@@ -376,12 +448,16 @@ class _SwipeToDeleteState extends State<_SwipeToDelete> {
     if (start == null) return;
 
     final delta = event.position - start;
-    if (delta.dx > -swipeThreshold || delta.dx.abs() <= delta.dy.abs()) {
+    if (delta.dx.abs() <= swipeThreshold ||
+    delta.dx.abs() <= delta.dy.abs()) {
       return;
     }
 
-    final deleted = await widget.onSwipeLeft();
-    if (!deleted && mounted) {
+    final completed = delta.dx > 0
+        ? await widget.onSwipeRight()
+        : await widget.onSwipeLeft();
+
+    if (!completed && mounted) {
       Slidable.of(context)?.close();
     }
   }

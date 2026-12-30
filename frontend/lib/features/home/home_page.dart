@@ -40,11 +40,27 @@ class HomePageState extends State<HomePage> {
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: Color(0xFFFFFFFF),
-            title: const Text('Excluir tarefa?', 
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: Color(0xFF1C1C28)
-              )
+            titlePadding: const EdgeInsets.fromLTRB(24, 8, 8, 0),
+            title: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: IconButton(
+                    tooltip: 'Fechar',
+                    onPressed: () => Navigator.of(context).pop(false),
+                    icon: const Icon(Icons.close),
+                  ),
+                ),
+                const Text(
+                  'Excluir tarefa?',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF1C1C28),
+                  ),
+                ),
+              ],
             ),
             content: Text(
               'Deseja excluir "$title"? Esta ação não pode ser desfeita.',
@@ -56,7 +72,7 @@ class HomePageState extends State<HomePage> {
                   'Cancelar',
                   style: TextStyle(
                     color: Color(0xFF1C1C28),
-                    fontWeight: FontWeight.w400
+                    fontWeight: FontWeight.w400,
                   ),
                 ),
               ),
@@ -276,11 +292,10 @@ class HomePageState extends State<HomePage> {
                                       child: Task(
                                         task: task,
                                         onStatusChanged: (newStatus) async {
-                                          await widget.database
-                                              .atualizarStatus(
-                                                id: task.id,
-                                                status: newStatus.name,
-                                              );
+                                          await widget.database.atualizarStatus(
+                                            id: task.id,
+                                            status: newStatus.name,
+                                          );
                                         },
                                         dragHandle: Row(
                                           mainAxisSize: MainAxisSize.min,
@@ -346,10 +361,7 @@ class _SwipeToDelete extends StatefulWidget {
   final Future<bool> Function() onSwipeLeft;
   final Widget child;
 
-  const _SwipeToDelete({
-    required this.onSwipeLeft,
-    required this.child,
-  });
+  const _SwipeToDelete({required this.onSwipeLeft, required this.child});
 
   @override
   State<_SwipeToDelete> createState() => _SwipeToDeleteState();
@@ -358,10 +370,7 @@ class _SwipeToDelete extends StatefulWidget {
 class _SwipeToDeleteState extends State<_SwipeToDelete> {
   Offset? _pointerDownPosition;
 
-  Future<void> _onPointerUp(
-    PointerUpEvent event,
-    double swipeThreshold,
-  ) async {
+  Future<void> _onPointerUp(PointerUpEvent event, double swipeThreshold) async {
     final start = _pointerDownPosition;
     _pointerDownPosition = null;
     if (start == null) return;

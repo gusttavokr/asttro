@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class SearchTask extends StatelessWidget {
   final Function(String)? onSearch;
@@ -16,7 +17,7 @@ class SearchTask extends StatelessWidget {
 
         hintStyle: TextStyle(color: Color(0xFF64748B)),
 
-        prefixIcon: const Icon(Icons.search, color: Color(0xFF64748B)),
+        prefixIcon: const Icon(LucideIcons.search, color: Color(0xFF64748B)),
 
         filled: true,
 

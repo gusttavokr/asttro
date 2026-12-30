@@ -50,7 +50,7 @@ class HomePageState extends State<HomePage> {
                   child: IconButton(
                     tooltip: 'Fechar',
                     onPressed: () => Navigator.of(context).pop(false),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(LucideIcons.x),
                   ),
                 ),
                 const Text(
@@ -105,7 +105,7 @@ class HomePageState extends State<HomePage> {
                   child: IconButton(
                     tooltip: 'Fechar',
                     onPressed: () => Navigator.of(context).pop(false),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(LucideIcons.x),
                   ),
                 ),
                 const Text(

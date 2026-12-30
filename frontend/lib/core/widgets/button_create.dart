@@ -13,7 +13,7 @@ class ButtonCreate extends StatelessWidget {
     required this.onPressed,
     this.loading = false,
     this.height = 52,
-    this.borderRadius = 16,
+    this.borderRadius = 48,
   });
 
   @override

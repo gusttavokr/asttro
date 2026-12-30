@@ -4,7 +4,7 @@ import 'package:asttro/core/widgets/search_bar.dart';
 import 'package:flutter/material.dart';
 
 class AppLayout extends StatelessWidget {
-  final String breadcrumb;
+  final Widget breadcrumb;
   final String title;
   final Widget? titleWidget;
   final Widget child;
@@ -60,13 +60,7 @@ class AppLayout extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Align(
                             alignment: Alignment.centerLeft,
-                            child: Text(
-                              breadcrumb,
-                              style: const TextStyle(
-                                color: Color(0xFF1C1C28),
-                                fontSize: 14,
-                              ),
-                            ),
+                            child: breadcrumb
                           ),
                         ),
 

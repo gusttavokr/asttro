@@ -7,6 +7,8 @@ import 'package:intl/intl.dart';
 
 import 'dart:async';
 
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
 class TaskPage extends StatefulWidget {
   final TaskModel task;
   final AppDatabase database;
@@ -110,7 +112,19 @@ class TaskPageState extends State<TaskPage>
   Widget build(BuildContext context) {
     return AppLayout(
       // breadcrumb: 'Início > Tarefa',
-      breadcrumb: 'Domingo, 29 Novembro',
+      breadcrumb: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          IconButton(
+            alignment: Alignment.centerLeft,
+            padding: EdgeInsets.zero,
+            tooltip: 'Voltar',
+            onPressed: () => Navigator.pop(context),
+            icon: const Icon(LucideIcons.arrowLeft),
+          ),
+        ],
+      ),
       title: '',
       titleWidget: TextField(
         onChanged: (_) => _agendarSalvamento(),

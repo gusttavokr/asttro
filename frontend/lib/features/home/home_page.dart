@@ -219,7 +219,7 @@ class HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     return AppLayout(
-      breadcrumb: 'Domingo, 29 Novembro',
+      breadcrumb: const Text('Domingo, 29 Novembro'),
       title: 'Olá Gustavo! 👋',
       currentIndex: 0,
       onSearch: _onSearch,

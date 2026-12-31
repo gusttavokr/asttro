@@ -2,15 +2,15 @@
 
 O **Asttro** é um aplicativo mobile construído com Flutter, com o objetivo de facilitar sua organização de tarefas do dia a dia. Aqui, suas metas ganham gravidade!
 
-## ✨ Features
+## ⚔️ Decisões Técnicas
 
-- 🎯 **Gerenciamento Descomplicado**: Adicione, edite e conclua tarefas e anotações com facilidade.
-- 🧮 **Desempenho**: Métricas de desempenho por tarefas concluídas e atrasadas.
-- 🔔 **Notificações**: Notificações em tempo real para acompanhamento das tarefas pendentes.
+- ✈️ **Offline-First**: Com o intuito de não depender de um servidor em nuvem para armazenar as tarefas, foi utilizada a biblioteca *Drift* que permite definir as entidades que serão persistidas em um banco local.
+- 🔍 **Usabilidade**: Outro objetivo do Asttro é garantir liberdade na maneira que se organiza suas tarefas. Seja em ações como adicionar, editar ou excluir suas tarefas ou até mesmo ordenar-las.  
 
-### 🚧 Features Futuras
-- 📂 **Organização por Projetos**: Gerencia de tarefas categorizando por projetos.
-- 👾 **Inteligência Artificial**: IA que analisa suas tarefas, sugere resoluções e ideias de novas tarefas.
+## 🚧 Features Futuras
+- 📂 **Organização por Projetos**: Gerencia de tarefas categorizando por projetos. Por exemplo: Na pasta `Tecnologia` ter tarefas como `"Estudar Flutter"`, `"Estudar Back-end"`, etc.
+- 👾 **Inteligência Artificial**: Permitir que o usuário tenha um assistente de IA que analisa suas tarefas, sugere resoluções e ideias de novas tarefas.
+- 🔗 **Integração com Github Issues**: Trazendo um aspecto mais técnico, integrar o Asttro com as Issues do Github poderia trazer mais praticidade na rotina.
 
 ## 🛠️ Tecnologias Utilizadas 
 

@@ -1,5 +1,6 @@
-# ☄️ Asttro 
+<img width="4096" height="1080" alt="Slide 16_9 - 3 (3)" src="https://github.com/user-attachments/assets/ebd7db89-6c4a-47cf-a759-075504619e19" />
 
+# ☄️ Asttro 
 O **Asttro** é um aplicativo mobile construído com Flutter, com o objetivo de facilitar sua organização de tarefas do dia a dia. Aqui, suas metas ganham gravidade!
 
 ## ⚔️ Decisões Técnicas
